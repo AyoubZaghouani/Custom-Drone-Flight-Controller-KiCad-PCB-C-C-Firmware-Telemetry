@@ -1,0 +1,5 @@
+(fp_lib_table
+  (version 7)
+  (lib (name "esplocal")(type "KiCad")(uri "C:/Users/Skymil/Downloads/ESP32-DevKit-V1-DOIT-main/ESP32-DevKit-V1-DOIT-main/ESP32_Footprints.pretty")(options "")(descr ""))
+  (lib (name "esp32")(type "KiCad")(uri "D:/esp32")(options "")(descr ""))
+)

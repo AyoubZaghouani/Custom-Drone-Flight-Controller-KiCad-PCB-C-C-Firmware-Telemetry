@@ -1,0 +1,5 @@
+(sym_lib_table
+  (version 7)
+  (lib (name "esplocal")(type "KiCad")(uri "C:/Users/Skymil/Downloads/ESP32-DevKit-V1-DOIT-main/ESP32-DevKit-V1-DOIT-main/esp32_30pin_revised.kicad_sym")(options "")(descr ""))
+  (lib (name "ESP32-DEVKITC")(type "Legacy")(uri "D:/esp32/ESP32-DEVKITC.lib")(options "")(descr ""))
+)

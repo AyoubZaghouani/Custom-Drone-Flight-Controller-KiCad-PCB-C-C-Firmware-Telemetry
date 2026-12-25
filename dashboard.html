@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Flight Control Telemetry</title>
+    <script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; background: #1a1a1a; color: white; text-align: center; }
+        .container { display: flex; flex-wrap: wrap; justify-content: center; gap: 20px; padding: 20px; }
+        .card { background: #2d2d2d; padding: 20px; border-radius: 10px; min-width: 200px; border-bottom: 4px solid #00ff88; }
+        .value { font-size: 2.5em; font-weight: bold; color: #00ff88; }
+        #chart { width: 90%; height: 400px; margin: 0 auto; background: #2d2d2d; border-radius: 10px; }
+        button { padding: 15px 30px; font-size: 1.2em; cursor: pointer; background: #00ff88; border: none; border-radius: 5px; font-weight: bold; margin-top: 20px; }
+    </style>
+</head>
+<body>
+    <h1>FPV GROUND STATION</h1>
+    <button onclick="connectSerial()">CONNECT TO FLIGHT CONTROLLER</button>
+    
+    <div class="container">
+        <div class="card"><div>ROLL</div><div id="rollVal" class="value">0°</div></div>
+        <div class="card"><div>PITCH</div><div id="pitchVal" class="value">0°</div></div>
+        <div class="card"><div>YAW</div><div id="yawVal" class="value">0°</div></div>
+    </div>
+
+    <div id="chart"></div>
+
+    <script>
+        let xData = [], rData = [], pData = [], yData = [];
+        
+        async function connectSerial() {
+            try {
+                const port = await navigator.serial.requestPort();
+                await port.open({ baudRate: 115200 });
+                const reader = port.readable.getReader();
+                const decoder = new TextDecoder();
+                let buffer = "";
+
+                while (true) {
+                    const { value, done } = await reader.read();
+                    if (done) break;
+                    buffer += decoder.decode(value);
+                    
+                    if (buffer.includes('\n')) {
+                        let lines = buffer.split('\n');
+                        buffer = lines.pop(); // Keep partial line
+                        
+                        try {
+                            let data = JSON.parse(lines[0]);
+                            updateUI(data.r, data.p, data.y);
+                        } catch(e) {}
+                    }
+                }
+            } catch (err) { console.error("Error:", err); }
+        }
+
+        function updateUI(r, p, y) {
+            document.getElementById('rollVal').innerText = r.toFixed(1) + "°";
+            document.getElementById('pitchVal').innerText = p.toFixed(1) + "°";
+            document.getElementById('yawVal').innerText = y.toFixed(1) + "°";
+
+            // Graphing
+            let ts = new Date();
+            xData.push(ts); rData.push(r); pData.push(p); yData.push(y);
+            if(xData.length > 50) { xData.shift(); rData.shift(); pData.shift(); yData.shift(); }
+            
+            Plotly.newPlot('chart', [
+                { y: rData, x: xData, name: 'Roll', line: {color: '#00ff88'} },
+                { y: pData, x: xData, name: 'Pitch', line: {color: '#ff3366'} },
+                { y: yData, x: xData, name: 'Yaw', line: {color: '#3399ff'} }
+            ], { paper_bgcolor: '#2d2d2d', plot_bgcolor: '#2d2d2d', font: {color: '#fff'}, margin: {t:20, b:40, l:40, r:20} });
+        }
+    </script>
+</body>
+</html>
